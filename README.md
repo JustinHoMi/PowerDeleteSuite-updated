@@ -18,6 +18,9 @@ The original project is [j0be/PowerDeleteSuite](https://github.com/j0be/PowerDel
    without changing anything, and still provides a backup of the items it
    would have changed.
 8. It can remember non-sensitive preferences locally.
+9. It can process sections, sorts, timeframes, and the items within each page
+   in reverse order.
+10. It can request 25, 50, or 100 items per listing request.
 
 ## Changes in this fork
 

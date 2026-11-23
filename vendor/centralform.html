@@ -20,6 +20,20 @@
   </div>
   <hr/>
 
+  <h3>Processing order</h3>
+  <div data-help="Reverse walks each section, sort, timeframe, and the items within every page in the opposite order. Pages themselves are still fetched newest to oldest.">
+    <input type="checkbox" id="pd__reverse" name="pd__reverse"><label for="pd__reverse">Process in reverse order</label><a class="pd__q">?</a>
+  </div>
+  <div>
+    <label for="pd__limit">Items per request</label>
+    <select id="pd__limit" name="pd__limit">
+      <option value="25" selected>25 (default)</option>
+      <option value="50">50</option>
+      <option value="100">100</option>
+    </select>
+  </div>
+  <hr/>
+
   <h3>Filters</h3>
   <div>
     <input class="xt xtr" type="checkbox" id="pd__subreddits" name="pd__subreddits"><label for="pd__subreddits">Filter by subreddits</label>
