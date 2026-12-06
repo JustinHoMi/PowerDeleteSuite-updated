@@ -2,9 +2,9 @@ javascript:
 (function () {
   window.bookmarkver = "1.4";
   var CANONICAL_REPO = "JustinHoMi/PowerDeleteSuite-updated";
-  var PINNED_REF = "26bff60182479a0cb24f08ff7265644fdebf5742";
+  var PINNED_REF = "8000691954a0351b175bd219d9cb3769e52ff77d";
   var SCRIPT_SHA256 =
-    "bfeebe06b1d305ec3aed85f7c6d6cb5b368164159de77ce29f53f4c226004ce5";
+    "9245131626d4fcaf8a4cc4d6c711b697f90c651697010ac63206d852b5c1d144";
   var isReddit =
     document.location.hostname.split(".").slice(-2).join(".") === "reddit.com";
   var isOverview = document.location.href.match(/\/overview\b/);
