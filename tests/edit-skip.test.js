@@ -67,7 +67,7 @@ test("a skipped edit still reaches the delete branch", async () => {
 
 test("line endings alone do not force an edit", async () => {
   const context = makeContext({
-    config: { editText: "first line\nsecond line" },
+    config: { editTextStages: ["first line\nsecond line", "", ""] },
   });
 
   await sweep(context, [item("comment4", "first line\r\nsecond line")]);
@@ -98,15 +98,15 @@ test("gone content is skipped without an edit request", async () => {
 });
 
 test("empty configured text falls back per item and reruns match", async () => {
-  const context = makeContext({ config: { editText: "" } });
+  const context = makeContext({ config: { editTextStages: ["", "", ""] } });
   const first = item("comment8", "genuine text");
-  const target = context.pd.helpers.editTextFor(first);
+  const target = context.pd.helpers.editTargetFor(first);
 
   await sweep(context, [first]);
   assert.equal(context.edits.length, 1);
   assert.equal(context.edits[0].data.text, target);
 
-  const rerun = makeContext({ config: { editText: "" } });
+  const rerun = makeContext({ config: { editTextStages: ["", "", ""] } });
   await sweep(rerun, [item("comment8", target)]);
   assert.equal(rerun.edits.length, 0, "rerun recognizes the previous text");
   assert.equal(rerun.pd.task.info.unchanged, 1);

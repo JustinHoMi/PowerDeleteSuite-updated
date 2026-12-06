@@ -89,7 +89,7 @@ function makeContext(options) {
         isRemovingPosts: false,
         isRemovingComments: false,
         isExporting: false,
-        editText: "edited",
+        editTextStages: ["edited", "", ""],
       },
       opts.config
     ),

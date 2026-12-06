@@ -65,6 +65,8 @@ function makePage(subs, masterChecked) {
     "#pd__comments": control(false),
     "#pd__comments-edit": control(true),
     "#pd__comments-edit-text": control(true, "edited"),
+    "#pd__comments-edit-text-2": control(true, ""),
+    "#pd__comments-edit-text-3": control(true, ""),
     "#pd__reverse": control(false),
     "#pd__limit": control(false, "25"),
     "#pd__subreddits": control(masterChecked),

@@ -221,7 +221,7 @@ function task(overrides) {
         isRemovingPosts: false,
         isRemovingComments: true,
         isEditing: false,
-        editText: "edited",
+        editTextStages: ["edited", "", ""],
       },
       paths: { sections: ["comments"], sorts: ["new"], timeframes: ["all"] },
       items: [],

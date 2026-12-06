@@ -75,15 +75,15 @@ test("skips deleted and removed content", async () => {
 
 test("uses a stable pseudo-random text per item", async () => {
   const context = makeContext();
-  context.pd.task.config.editText = "";
+  context.pd.task.config.editTextStages = ["", "", ""];
 
-  const target = context.pd.helpers.editTextFor(item("abc"));
+  const target = context.pd.helpers.editTargetFor(item("abc"));
   assert.ok(
     context.pd.editStrings.indexOf(target) !== -1,
     "default text comes from the junk strings"
   );
   assert.equal(
-    context.pd.helpers.editTextFor(item("abc")),
+    context.pd.helpers.editTargetFor(item("abc")),
     target,
     "same id must always pick the same text"
   );
@@ -93,7 +93,7 @@ test("uses a stable pseudo-random text per item", async () => {
 
   await sweep(context, [item("def", "genuine comment")]);
   assert.equal(context.edits.length, 1);
-  assert.equal(context.edits[0].data.text, context.pd.helpers.editTextFor(item("def")));
+  assert.equal(context.edits[0].data.text, context.pd.helpers.editTargetFor(item("def")));
 });
 
 test("still deletes items skipped by the edit step", async () => {

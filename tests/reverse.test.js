@@ -34,6 +34,8 @@ function makeForm(options) {
     "#pd__comments": control(opts.comments !== false),
     "#pd__comments-edit": control(opts.edit),
     "#pd__comments-edit-text": control(opts.edit, "edited"),
+    "#pd__comments-edit-text-2": control(opts.edit, ""),
+    "#pd__comments-edit-text-3": control(opts.edit, ""),
     "#pd__reverse": control(opts.reverse),
     "#pd__limit": control(false, opts.limit || "25"),
     "#pd__subreddits": control(false),

@@ -15,7 +15,12 @@
   <div data-help="If editing is enabled at the same time as deleting, the item will be edited BEFORE deleting it.">
     <input class="xt xtr" type="checkbox" id="pd__comments-edit" name="pd__comments-edit"><label for="pd__comments-edit">Edit comments / self posts</label><a class="pd__q">?</a>
     <div id="edit-form" class="xt xtr-section">
-      <textarea placeholder="Enter text to edit comments or self posts to." id="pd__comments-edit-text" name="pd__comments-edit-text"></textarea>
+      <label for="pd__comments-edit-text">Stage 1</label>
+      <textarea placeholder="Used when the current text matches no stage." id="pd__comments-edit-text" name="pd__comments-edit-text"></textarea>
+      <label for="pd__comments-edit-text-2">Stage 2</label>
+      <textarea placeholder="Used when the current text matches stage 1." id="pd__comments-edit-text-2" name="pd__comments-edit-text-2"></textarea>
+      <label for="pd__comments-edit-text-3">Stage 3</label>
+      <textarea placeholder="Used when the current text matches stage 2." id="pd__comments-edit-text-3" name="pd__comments-edit-text-3"></textarea>
     </div>
   </div>
   <hr/>

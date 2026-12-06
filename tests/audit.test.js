@@ -178,7 +178,7 @@ function makeContext(options) {
       isRemovingPosts: false,
       isRemovingComments: true,
       isEditing: false,
-      editText: "edited",
+      editTextStages: ["edited", "", ""],
     },
     opts.config
   );
@@ -317,7 +317,11 @@ test("audit counts posts and comments it would delete", () => {
 
 test("audit accepts runs without a modhash or edit text", () => {
   const env = makeContext({
-    config: { isEditing: true, isRemovingComments: true, editText: "" },
+    config: {
+      isEditing: true,
+      isRemovingComments: true,
+      editTextStages: ["", "", ""],
+    },
   });
   const context = env.context;
   context.pd.config.uh = "";
