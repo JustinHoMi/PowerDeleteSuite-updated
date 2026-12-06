@@ -382,6 +382,8 @@ test("createProcessStream reads the audit checkbox and labels the counters", () 
   context.pd.setup.createProcessStream();
 
   assert.equal(context.pd.task.config.isAudit, true);
+  assert.equal(context.pd.task.info.deleted, 0, "deleted counter is initialized");
+  assert.equal(context.pd.task.info.unchanged, 0, "unchanged counter is initialized");
   assert.match(env.records["#pd__audit-notice.text"], /Audit mode/);
   assert.equal(
     env.records[".progress__byline .edited .caption.text"],
