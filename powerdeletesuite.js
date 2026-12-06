@@ -1,5 +1,5 @@
 var pd = {
-  version: "1.4.22",
+  version: "1.4.23",
   bookmarkver: "1.4",
   editStrings: [
     "I love ice cream.",
@@ -1626,7 +1626,7 @@ var pd = {
           }
           pd.actions.children.handleSingle();
         }
-      }, 20000);
+      }, 5000);
       (pd.task.timers = pd.task.timers || []).push(timer);
     },
     edit: function (item, editString) {
@@ -1682,7 +1682,7 @@ var pd = {
           pd.task.items[0].pdEdited = true;
           pd.actions.children.handleSingle();
         }
-      }, 20000);
+      }, 5000);
       (pd.task.timers = pd.task.timers || []).push(timer);
     },
   },

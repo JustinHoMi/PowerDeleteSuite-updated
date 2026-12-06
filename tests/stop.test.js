@@ -282,7 +282,7 @@ test("an in-flight delete still reaches the downloadable backup", async () => {
 
   context.pd.actions.children.handleSingle();
   assert.equal(context.pd.task.timers.length, 1, "delete is scheduled");
-  env.runByDelay(20000);
+  env.runByDelay(5000);
   assert.equal(env.requests.length, 1, "the in-flight delete was issued");
   assert.equal(env.requests[0].options.url, "/api/del");
 
