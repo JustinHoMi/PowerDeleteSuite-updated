@@ -126,37 +126,9 @@ test("retries a 429 automatically and resolves with the eventual response", asyn
   assert.deepEqual(await result, { ok: true });
 });
 
-test("retries an HTML 403 block page automatically", async () => {
+test("does not retry an HTML 403 block page", async () => {
   const context = makeContext();
   const rate = resetRateLimit(context);
-
-  const result = rate.request({ url: "/search.json" });
-  await sleep(5);
-  assert.equal(context.calls.length, 1);
-  context.calls[0].failHandler(
-    jqXHR(403, { "Content-Type": "text/html; charset=UTF-8" }, BLOCK_PAGE),
-    "error",
-    ""
-  );
-  await sleep(30);
-  assert.equal(
-    context.calls.length,
-    2,
-    "the block page should be retried through the limiter"
-  );
-  context.calls[1].doneHandler(
-    { data: { children: [] } },
-    "success",
-    jqXHR(200, { "Content-Type": "application/json" })
-  );
-
-  assert.deepEqual(await result, { data: { children: [] } });
-});
-
-test("stops retrying block pages after maxBlockedRetries", async () => {
-  const context = makeContext();
-  const rate = resetRateLimit(context);
-  rate.maxBlockedRetries = 1;
 
   const result = rate.request({ url: "/search.json" }).then(
     () => {
@@ -164,23 +136,15 @@ test("stops retrying block pages after maxBlockedRetries", async () => {
     },
     (error) => error
   );
-
   await sleep(5);
   context.calls[0].failHandler(
-    jqXHR(403, { "Content-Type": "text/html" }, BLOCK_PAGE),
-    "error",
-    ""
-  );
-  await sleep(30);
-  assert.equal(context.calls.length, 2);
-  context.calls[1].failHandler(
-    jqXHR(403, { "Content-Type": "text/html" }, BLOCK_PAGE),
+    jqXHR(403, { "Content-Type": "text/html; charset=UTF-8" }, BLOCK_PAGE),
     "error",
     ""
   );
   const error = await result;
 
-  assert.equal(context.calls.length, 2);
+  assert.equal(context.calls.length, 1, "a block page must not be retried");
   assert.equal(error.blocked, true);
   assert.equal(error.jqXHR.status, 403);
 });
@@ -255,7 +219,7 @@ test("skipping a blocked section resets sorts and timeframes", () => {
   ]);
 });
 
-test("a persistent block offers to skip the rest of the section", async () => {
+test("a block page skips the rest of the section without prompting", async () => {
   const context = makeContext();
   const confirmations = [];
   let nextCalls = 0;
@@ -286,9 +250,7 @@ test("a persistent block offers to skip the rest of the section", async () => {
   context.pd.actions.page.handle();
   await sleep(0);
 
-  assert.equal(confirmations.length, 1);
-  assert.match(confirmations[0], /Reddit blocked this search request/);
-  assert.match(confirmations[0], /Choose Cancel to skip the rest of search/);
+  assert.equal(confirmations.length, 0, "no retry prompt is shown");
   assert.deepEqual(context.pd.task.paths.sections, ["submissions"]);
   assert.equal(nextCalls, 1);
   assert.equal(context.pd.task.info.errors, 1);

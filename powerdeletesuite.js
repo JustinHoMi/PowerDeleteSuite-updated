@@ -1,5 +1,5 @@
 var pd = {
-  version: "1.4.25",
+  version: "1.4.26",
   bookmarkver: "1.4",
   editStrings: [
     "I love ice cream.",
@@ -921,7 +921,6 @@ var pd = {
     maxBackoffMs: 900000,
     jitterRatio: 0.2,
     maxRetries: 0,
-    maxBlockedRetries: 5,
     lowRemaining: 5,
     recoverAfter: 5,
     consecutiveThrottles: 0,
@@ -1104,8 +1103,7 @@ var pd = {
       var rate = pd.rateLimit;
 
       return new Promise(function (resolve, reject) {
-        var attempt = 0,
-          blockedAttempt = 0;
+        var attempt = 0;
 
         function retryAfterThrottle(
           jqXHR,
@@ -1191,15 +1189,6 @@ var pd = {
                   "Rate limited by Reddit (HTTP 429)",
                   attempt,
                   rate.maxRetries
-                );
-              } else if (blocked && blockedAttempt < rate.maxBlockedRetries) {
-                blockedAttempt++;
-                retryAfterThrottle(
-                  jqXHR,
-                  0,
-                  "Reddit blocked the request (HTTP 403)",
-                  blockedAttempt,
-                  rate.maxBlockedRetries
                 );
               } else {
                 reject({
@@ -1371,24 +1360,15 @@ var pd = {
             }
             pd.task.info.errors++;
             if (error.blocked) {
-              if (
-                confirm(
-                  "Reddit blocked this " +
-                    section +
-                    " request with its network-security page (HTTP 403). " +
-                    "This is not a rate limit, so retrying may not help.\n\n" +
-                    "Log in at https://www.reddit.com, turn off any VPN or proxy, " +
-                    "then reload this page and run the suite again.\n\n" +
-                    "Would you like to retry? Choose Cancel to skip the rest of " +
-                    section +
-                    "."
-                )
-              ) {
-                pd.actions.page.handle();
-              } else {
-                pd.actions.page.skipSection();
-                pd.actions.page.next();
-              }
+              console.warn(
+                "PowerDeleteSuite: Reddit blocked the " +
+                  section +
+                  " request (HTTP 403); skipping the rest of " +
+                  section +
+                  "."
+              );
+              pd.actions.page.skipSection();
+              pd.actions.page.next();
               return;
             }
             if (
