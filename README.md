@@ -45,6 +45,9 @@ The original project is [j0be/PowerDeleteSuite](https://github.com/j0be/PowerDel
   that are not seen.
 - Spaces API requests and automatically retries HTTP 429 responses with
   header-aware exponential backoff instead of stopping the run.
+- Retries an HTTP 500 response once after 60 seconds. If that retry also fails,
+  the affected page or item is skipped; a second consecutive failure shows the
+  existing retry prompt. A successful request resets the count.
 - Retries Reddit's HTML 403 network-security block pages with capped backoff,
   reports their readable message, and can skip the rest of the affected
   section when the block persists.

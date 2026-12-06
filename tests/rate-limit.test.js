@@ -320,7 +320,7 @@ test("grows the backoff and stops retrying at maxRetries", async () => {
   assert.equal(rate.intervalMs, 20);
 });
 
-test("does not retry non-429 failures", async () => {
+test("does not retry non-429, non-500 failures", async () => {
   const context = makeContext();
   const rate = resetRateLimit(context);
 
@@ -332,13 +332,14 @@ test("does not retry non-429 failures", async () => {
   );
 
   await sleep(5);
-  context.calls[0].failHandler(jqXHR(500), "error", "Server Error");
+  context.calls[0].failHandler(jqXHR(400), "error", "Bad Request");
   const error = await result;
 
   assert.equal(context.calls.length, 1);
-  assert.equal(error.jqXHR.status, 500);
+  assert.equal(error.jqXHR.status, 400);
   assert.equal(error.textStatus, "error");
-  assert.equal(error.errorThrown, "Server Error");
+  assert.equal(error.errorThrown, "Bad Request");
+  assert.equal(error.serverError, false);
 });
 
 test("retries Reddit RATELIMIT JSON errors returned with HTTP 200", async () => {

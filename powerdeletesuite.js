@@ -1,5 +1,5 @@
 var pd = {
-  version: "1.4.26",
+  version: "1.4.27",
   bookmarkver: "1.4",
   editStrings: [
     "I love ice cream.",
@@ -443,6 +443,7 @@ var pd = {
         finished: false,
         timers: [],
         editedIds: Object.create(null),
+        serverErrorStreak: 0,
         info: {
           numPages: Math.min(
             ($("#pd__submissions").is(":checked") ? 8 : 0) +
@@ -898,6 +899,11 @@ var pd = {
       pd.task.info.unchanged += 1;
       console.log("Skipping unchanged edit for " + item.data.name);
     },
+    noteServerError: function () {
+      var streak = pd.task.serverErrorStreak || 0;
+      pd.task.serverErrorStreak = streak + 1;
+      return streak === 0;
+    },
     saveSettings: function () {
       if ($("#pd__remember").is(":checked")) {
         if (!$("#pd__subreddits").is(":checked")) {
@@ -921,6 +927,7 @@ var pd = {
     maxBackoffMs: 900000,
     jitterRatio: 0.2,
     maxRetries: 0,
+    serverRetryDelayMs: 60000,
     lowRemaining: 5,
     recoverAfter: 5,
     consecutiveThrottles: 0,
@@ -1053,6 +1060,9 @@ var pd = {
         ),
         reset = parseFloat(rate.responseHeader(jqXHR, "X-Ratelimit-Reset"));
 
+      if (pd.task) {
+        pd.task.serverErrorStreak = 0;
+      }
       rate.consecutiveThrottles = 0;
       rate.successStreak++;
       if (rate.successStreak >= rate.recoverAfter) {
@@ -1104,6 +1114,7 @@ var pd = {
 
       return new Promise(function (resolve, reject) {
         var attempt = 0;
+        var serverRetried = false;
 
         function retryAfterThrottle(
           jqXHR,
@@ -1177,6 +1188,28 @@ var pd = {
               rate.inFlight = Math.max(0, rate.inFlight - 1);
               var blocked = rate.isBlockedResponse(jqXHR);
 
+              if (jqXHR && jqXHR.status === 500 && !serverRetried) {
+                serverRetried = true;
+                var wait = rate.serverRetryDelayMs;
+                rate.penaltyUntil = Math.max(
+                  rate.penaltyUntil,
+                  Date.now() + wait
+                );
+                rate.nextSlot = Math.max(rate.nextSlot, rate.penaltyUntil);
+                console.warn(
+                  "PowerDeleteSuite: Reddit returned HTTP 500, retrying in " +
+                    Math.round(wait / 1000) +
+                    "s"
+                );
+                pd.ui.status(
+                  "Reddit returned HTTP 500. Waiting " +
+                    Math.max(1, Math.round(wait / 1000)) +
+                    "s before retrying."
+                );
+                send();
+                return;
+              }
+
               if (
                 jqXHR &&
                 jqXHR.status === 429 &&
@@ -1191,12 +1224,16 @@ var pd = {
                   rate.maxRetries
                 );
               } else {
+                if (jqXHR && jqXHR.status === 500) {
+                  pd.ui.status("");
+                }
                 reject({
                   jqXHR: jqXHR,
                   textStatus: textStatus,
                   errorThrown: errorThrown,
                   rateLimited: !!(jqXHR && jqXHR.status === 429),
                   blocked: blocked,
+                  serverError: !!(jqXHR && jqXHR.status === 500),
                 });
               }
             });
@@ -1368,6 +1405,16 @@ var pd = {
                   "."
               );
               pd.actions.page.skipSection();
+              pd.actions.page.next();
+              return;
+            }
+            if (error.serverError && pd.helpers.noteServerError()) {
+              console.warn(
+                "PowerDeleteSuite: Reddit returned HTTP 500 twice for the " +
+                  section +
+                  " page; skipping it."
+              );
+              pd.actions.page.shift();
               pd.actions.page.next();
               return;
             }
@@ -1589,6 +1636,16 @@ var pd = {
                 return;
               }
               pd.task.info.errors++;
+              if (error.serverError && pd.helpers.noteServerError()) {
+                console.warn(
+                  "PowerDeleteSuite: Reddit returned HTTP 500 twice while deleting " +
+                    item.data.name +
+                    "; skipping it."
+                );
+                pd.actions.children.finishItem();
+                pd.actions.children.handleGroup();
+                return;
+              }
               if (
                 confirm(
                   "Error deleting " +
@@ -1649,6 +1706,17 @@ var pd = {
                 return;
               }
               pd.task.info.errors++;
+              if (error.serverError && pd.helpers.noteServerError()) {
+                console.warn(
+                  "PowerDeleteSuite: Reddit returned HTTP 500 twice while editing " +
+                    item.data.name +
+                    "; skipping the edit."
+                );
+                pd.task.editedIds[item.data.id] = true;
+                item.pdEditSkipped = true;
+                pd.actions.children.handleSingle();
+                return;
+              }
               if (
                 !confirm(
                   "Error editing " +
