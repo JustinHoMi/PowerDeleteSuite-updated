@@ -126,7 +126,7 @@ test("a relisted unchanged item is not counted twice", async () => {
 test("export marks skipped items as unchanged", async () => {
   const context = makeContext({ config: { isExporting: true } });
 
-  await sweep(context, [item("comment10", "edited")]);
+  await sweep(context, [item("comment10", "[deleted]")]);
 
   assert.equal(context.pd.task.info.unchanged, 1);
   assert.ok(
@@ -140,7 +140,7 @@ test("audit mode counts unchanged items and exports them as unchanged", async ()
     config: { isAudit: true, isExporting: true, isEditing: true },
   });
 
-  await sweep(context, [item("comment11", "edited")]);
+  await sweep(context, [item("comment11", "[removed]")]);
 
   assert.equal(context.edits.length, 0);
   assert.equal(context.pd.task.info.unchanged, 1);
@@ -151,6 +151,48 @@ test("audit mode counts unchanged items and exports them as unchanged", async ()
     ),
     "audit export row marks the item unchanged, not edited"
   );
+});
+
+test("items whose text matches a stage are not backed up", async () => {
+  const context = makeContext({
+    config: {
+      isExporting: true,
+      editTextStages: ["one", "two", "three"],
+    },
+  });
+
+  await sweep(context, [
+    item("stage1", "one"),
+    item("stage2", "two"),
+    item("stage3", "three"),
+  ]);
+
+  assert.deepEqual(
+    context.edits.map((request) => request.data.text),
+    ["two", "three"],
+    "stage text is still edited forward"
+  );
+  assert.equal(context.pd.exportItems.length, 0, "stage text is not backed up");
+});
+
+test("deleting an item whose text matches a stage does not back it up", async () => {
+  const context = makeContext({
+    config: {
+      isExporting: true,
+      isEditing: false,
+      isRemovingComments: true,
+      editTextStages: ["edited", "", ""],
+    },
+  });
+
+  await sweep(context, [item("stage-delete", "edited")]);
+
+  assert.deepEqual(
+    context.edits.map((request) => request.url),
+    ["/api/del"]
+  );
+  assert.equal(context.pd.task.info.deleted, 1);
+  assert.equal(context.pd.exportItems.length, 0, "stage text is not backed up");
 });
 
 test("updateDisplay exposes the unchanged counter", () => {

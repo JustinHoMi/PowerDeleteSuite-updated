@@ -1,5 +1,5 @@
 var pd = {
-  version: "1.4.21",
+  version: "1.4.22",
   bookmarkver: "1.4",
   editStrings: [
     "I love ice cream.",
@@ -874,6 +874,15 @@ var pd = {
           pd.helpers.normalizeEditText(text)
       );
     },
+    editTextMatchesStage: function (item) {
+      var stages = pd.helpers.editStagesFor(item);
+      for (var i = 0; i < stages.length; i++) {
+        if (pd.helpers.editTextMatches(item, stages[i])) {
+          return true;
+        }
+      }
+      return false;
+    },
     markEditUnchanged: function (item) {
       item.pdEditUnchanged = true;
       pd.task.editedIds[item.data.id] = true;
@@ -1494,12 +1503,13 @@ var pd = {
         pd.task.info.edited += pd.task.items[0].pdEdited ? 1 : 0;
         pd.task.info.ignored += pd.task.items[0].pdIgnored ? 1 : 0;
         if (
-          (pd.task.config.isExporting &&
+          !pd.helpers.editTextMatchesStage(pd.task.items[0]) &&
+          ((pd.task.config.isExporting &&
             (pd.task.items[0].pdEdited ||
               pd.task.items[0].pdDeleted ||
               pd.task.items[0].pdEditUnchanged)) ||
-          (pd.task.config.isAudit &&
-            (pd.task.items[0].pdEdited || pd.task.items[0].pdDeleted))
+            (pd.task.config.isAudit &&
+              (pd.task.items[0].pdEdited || pd.task.items[0].pdDeleted)))
         ) {
           pd.actions.children.exportItem(pd.task.items[0]);
         }
