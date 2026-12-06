@@ -1,108 +1,8 @@
 "use strict";
 
 const assert = require("node:assert/strict");
-const fs = require("node:fs");
-const path = require("node:path");
 const test = require("node:test");
-const { run } = require("./harness");
-
-const ROOT = path.join(__dirname, "..");
-const SCRIPT = fs.readFileSync(path.join(ROOT, "powerdeletesuite.js"), "utf8");
-
-function sleep(ms) {
-  return new Promise((resolve) => setTimeout(resolve, ms));
-}
-
-function item(id, body, kind) {
-  return {
-    kind: kind || "t1",
-    data: {
-      id: id,
-      name: (kind || "t1") + "_" + id,
-      subreddit: "test",
-      body: body === undefined ? "hello" : body,
-      is_self: kind === "t3",
-    },
-  };
-}
-
-function makeContext() {
-  const edits = [];
-  const context = run(
-    SCRIPT,
-    {
-      bookmarkver: "1.4",
-      pd_processing: true,
-      localStorage: {
-        getItem() {
-          return null;
-        },
-        setItem() {},
-        removeItem() {},
-      },
-      confirm() {
-        return false;
-      },
-      console,
-      setTimeout(callback) {
-        callback();
-        return 0;
-      },
-      clearTimeout,
-      Promise,
-    },
-    "powerdeletesuite.js"
-  );
-
-  context.$ = function () {
-    return { length: 0 };
-  };
-  context.pd.performActions = true;
-  context.pd.config = { uh: "" };
-  context.pd.ui.updateDisplay = function () {};
-  context.pd.ui.status = function () {};
-  context.pd.rateLimit.request = function (options) {
-    edits.push(options);
-    return Promise.resolve({});
-  };
-  context.pd.filters = {
-    subs: { enabled: false, list: [] },
-    score: { enabled: false, gt: true, num: 0 },
-    date: { enabled: false, gt: true, num: 0 },
-    gilded: false,
-    saved: false,
-    mod: false,
-  };
-  context.pd.task = {
-    after: "",
-    editedIds: Object.create(null),
-    config: {
-      isEditing: true,
-      isRemovingPosts: false,
-      isRemovingComments: false,
-      isExporting: false,
-      editText: "edited",
-    },
-    paths: { sections: ["comments"], sorts: ["new"], timeframes: ["all"] },
-    items: [],
-    info: {
-      doneItems: 0,
-      edited: 0,
-      deleted: 0,
-      ignored: 0,
-      errors: 0,
-    },
-  };
-  context.pd.actions.page.next = function () {};
-  context.edits = edits;
-  return context;
-}
-
-async function sweep(context, listed) {
-  context.pd.task.items = listed;
-  context.pd.actions.children.handleSingle();
-  await sleep(10);
-}
+const { item, makeContext, sweep } = require("./runtime");
 
 test("edits each item once even when later sweeps list it again", async () => {
   const context = makeContext();
@@ -148,12 +48,17 @@ test("skips items whose body already matches the target text", async () => {
   assert.equal(context.pd.task.info.edited, 0);
 
   await sweep(context, [item("padded", "  edited \n")]);
-  assert.equal(context.edits.length, 0, "whitespace is trimmed before comparing");
+  assert.equal(
+    context.edits.length,
+    1,
+    "trailing whitespace is a real difference and must not be skipped"
+  );
 
   await sweep(context, [item("diff", "original text")]);
-  assert.equal(context.edits.length, 1, "different body still gets edited");
-  assert.equal(context.edits[0].data.text, "edited");
-  assert.equal(context.pd.task.info.edited, 1);
+  assert.equal(context.edits.length, 2, "different body still gets edited");
+  assert.equal(context.edits[1].data.text, "edited");
+  assert.equal(context.pd.task.info.edited, 2);
+  assert.equal(context.pd.task.info.unchanged, 1);
 });
 
 test("skips deleted and removed content", async () => {

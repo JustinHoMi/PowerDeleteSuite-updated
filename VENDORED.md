@@ -10,8 +10,10 @@ request loads markup or styles from a third party.
 - Capture date: 2026-11-15.
 - Capture source hash (`centralform.json`, raw bytes):
   `4bf43457b2de2bf214efa340ea64f3b9f32c66967ea97f61c4381dec4b896ea7`.
-- Normalization: one HTML-entity decode pass, then CRLF to LF. No other
-  content changes.
+- Normalization: one HTML-entity decode pass, then CRLF to LF.
+- Local addition: an `unchanged` counter span in both `progress__byline`
+  rows. The recorded capture hash is for the upstream source, not this
+  fork-local markup.
 - Targets baseline script commit: `42e3a728cf58106fa5d628e86c9a5ebc786348c3`.
 - Redistribution basis: the original PowerDeleteSuite project published this
   form for use by its bookmarklet; this fork preserves attribution to that
