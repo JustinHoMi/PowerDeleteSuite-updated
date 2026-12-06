@@ -56,7 +56,7 @@
   <div>
     <input class="xt xtr" type="checkbox" id="pd__date" name="pd__date"><label for="pd__date">Filter all actions by date</label>
     <div id="pd__date-selector" class="xtr-section">
-      <div><b>Perform all actions on items with a date time:</b></div>
+      <div><b>Perform all actions on items with a date time (newer or older than):</b></div>
       <input class="gt-toggle hidden greater" id="pd__date-dirtoggle" name="pd__date-dirtoggle" type="checkbox" checked /><label for="pd__date-dirtoggle" title="toggle"></label> <input id="pd__date-num" type="tel" placeholder="60" value="60" name="pd__date-num" class="num-only"/> <span>minutes ago</span>
        <div>Set to: <a class="pd__insert" data-target="#pd__date-num" data-value="60">1 hour</a>
        <a class="pd__insert" data-target="#pd__date-num" data-value="1440">1 day</a>
@@ -67,16 +67,16 @@
     </div>
   </div>
   <div>
-    <input class="xt xtr" type="checkbox" id="pd__edit-age" name="pd__edit-age"><label for="pd__edit-age">Filter edits by date</label>
-    <div id="pd__edit-age-selector" class="xtr-section">
-      <div><b>Perform edits only on items with a date time older than:</b></div>
-      <input id="pd__edit-age-num" type="tel" placeholder="60" value="60" name="pd__edit-age-num" class="num-only"/> <span>minutes ago</span>
-      <div>Set to: <a class="pd__insert" data-target="#pd__edit-age-num" data-value="60">1 hour</a>
-      <a class="pd__insert" data-target="#pd__edit-age-num" data-value="1440">1 day</a>
-      <a class="pd__insert" data-target="#pd__edit-age-num" data-value="10080">1 week</a>
-      <a class="pd__insert" data-target="#pd__edit-age-num" data-value="43200">30 days</a>
-      <a class="pd__insert" data-target="#pd__edit-age-num" data-value="262800">half year</a>
-      <a class="pd__insert" data-target="#pd__edit-age-num" data-value="525600">year</a></div>
+    <input class="xt xtr" type="checkbox" id="pd__min-age" name="pd__min-age"><label for="pd__min-age">Filter all actions by minimum age</label>
+    <div id="pd__min-age-selector" class="xtr-section">
+      <div><b>Perform all actions only on items with a date time older than:</b></div>
+      <input id="pd__min-age-num" type="tel" placeholder="60" value="60" name="pd__min-age-num" class="num-only"/> <span>minutes ago</span>
+      <div>Set to: <a class="pd__insert" data-target="#pd__min-age-num" data-value="60">1 hour</a>
+      <a class="pd__insert" data-target="#pd__min-age-num" data-value="1440">1 day</a>
+      <a class="pd__insert" data-target="#pd__min-age-num" data-value="10080">1 week</a>
+      <a class="pd__insert" data-target="#pd__min-age-num" data-value="43200">30 days</a>
+      <a class="pd__insert" data-target="#pd__min-age-num" data-value="262800">half year</a>
+      <a class="pd__insert" data-target="#pd__min-age-num" data-value="525600">year</a></div>
     </div>
   </div>
   <div><input checked type="checkbox" id="pd__gilded" name="pd__gilded"><label for="pd__gilded">Do not perform actions on gilded</label></div>

@@ -76,7 +76,7 @@ function makeContext(options) {
     subs: { enabled: false, list: [] },
     score: { enabled: false, gt: true, num: 0 },
     date: { enabled: false, gt: true, num: 0 },
-    editDate: { enabled: false, num: 0 },
+    minAge: { enabled: false, num: 0 },
     gilded: false,
     saved: false,
     mod: false,
