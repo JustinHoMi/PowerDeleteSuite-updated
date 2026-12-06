@@ -167,6 +167,7 @@ function checkVendorAssets() {
   }
   for (const cls of [
     "progress__byline",
+    "unchanged",
     "gt-toggle",
     "num-only",
     "pd__insert",
