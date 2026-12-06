@@ -45,6 +45,8 @@ function makeForm(options) {
     "#pd__date": control(false),
     "#pd__date-dirtoggle": control(true),
     "#pd__date-num": control(true, "60"),
+    "#pd__edit-age": control(false),
+    "#pd__edit-age-num": control(true, "60"),
     "#pd__gilded": control(false),
     "#pd__saved": control(false),
     "#pd__mod": control(false),
