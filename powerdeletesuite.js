@@ -1,5 +1,5 @@
 var pd = {
-  version: "1.4.23",
+  version: "1.4.24",
   bookmarkver: "1.4",
   editStrings: [
     "I love ice cream.",
@@ -1672,6 +1672,7 @@ var pd = {
                     "\n\nWould you like to retry?"
                 )
               ) {
+                pd.task.editedIds[item.data.id] = true;
                 item.pdEdited = true;
               }
               pd.actions.children.handleSingle();

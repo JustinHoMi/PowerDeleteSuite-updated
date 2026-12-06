@@ -20,6 +20,27 @@ test("edits each item once even when later sweeps list it again", async () => {
   assert.equal(context.pd.task.info.edited, 2);
 });
 
+test("a declined edit retry is not attempted again for a relisted item", async () => {
+  const context = makeContext();
+  const failure = { jqXHR: null, textStatus: "error", errorThrown: "boom" };
+  context.pd.rateLimit.request = function (request) {
+    context.edits.push(request);
+    return Promise.reject(failure);
+  };
+
+  await sweep(context, [item("retry")]);
+  assert.equal(context.edits.length, 1, "first sweep attempts the edit");
+  assert.equal(context.pd.task.info.errors, 1);
+  assert.equal(context.pd.task.editedIds.retry, true, "declined retry is marked handled");
+
+  await sweep(context, [item("retry")]);
+  assert.equal(
+    context.edits.length,
+    1,
+    "relisted item must not retry an edit the user declined"
+  );
+});
+
 test("tracks edits across sections that list the same self post", async () => {
   const context = makeContext();
   const post = {
