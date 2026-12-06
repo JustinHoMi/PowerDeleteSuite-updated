@@ -1,5 +1,5 @@
 var pd = {
-  version: "1.4.24",
+  version: "1.4.25",
   bookmarkver: "1.4",
   editStrings: [
     "I love ice cream.",
@@ -424,7 +424,16 @@ var pd = {
       var sorts = ["new", "hot", "top", "controversial"];
       var timeframes = ["all", "hour", "day", "week", "month", "year"];
       if (isReverse) {
+        // Search is supplemental and Reddit blocks /search.json more readily
+        // than the profile listings, so never let it open the run.
+        var searchIndex = sections.indexOf("search");
+        if (searchIndex !== -1) {
+          sections.splice(searchIndex, 1);
+        }
         sections.reverse();
+        if (searchIndex !== -1) {
+          sections.push("search");
+        }
         sorts.reverse();
         timeframes.reverse();
       }

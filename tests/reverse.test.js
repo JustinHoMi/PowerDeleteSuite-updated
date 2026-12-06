@@ -122,15 +122,15 @@ function item(id) {
   };
 }
 
-test("reverse mode reverses sections, sorts, and timeframes", () => {
+test("reverse mode reverses primary sections, sorts, and timeframes", () => {
   const context = makeContext({ reverse: true });
   context.pd.setup.createProcessStream();
 
   assert.equal(context.pd.task.config.isReverse, true);
   assert.deepEqual(Array.from(context.pd.task.paths.sections), [
-    "search",
     "submissions",
     "comments",
+    "search",
   ]);
   assert.deepEqual(Array.from(context.pd.task.paths.sorts), [
     "controversial",
@@ -145,6 +145,21 @@ test("reverse mode reverses sections, sorts, and timeframes", () => {
     "day",
     "hour",
     "all",
+  ]);
+});
+
+test("reverse mode keeps search last in the alternate section layout", () => {
+  const context = makeContext({
+    reverse: true,
+    export: false,
+    submissions: false,
+  });
+  context.pd.setup.createProcessStream();
+
+  assert.deepEqual(Array.from(context.pd.task.paths.sections), [
+    "submissions",
+    "comments",
+    "search",
   ]);
 });
 
