@@ -40,8 +40,9 @@ The original project is [j0be/PowerDeleteSuite](https://github.com/j0be/PowerDel
   always added to the local backup, and the completion screen offers that
   backup for download.
 - Skips edit requests when the configured edit text already matches the item's
-  current text. The comparison uses the listing snapshot from when the page was
-  fetched, so changes made in another tab after that are not seen.
+  current text after newline normalization. The comparison uses the listing
+  snapshot from when the page was fetched, so changes made in another tab after
+  that are not seen.
 - Spaces API requests and automatically retries HTTP 429 responses with
   header-aware exponential backoff instead of stopping the run.
 - Retries Reddit's HTML 403 network-security block pages with capped backoff,

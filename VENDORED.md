@@ -17,7 +17,8 @@ request loads markup or styles from a third party.
 - Targets baseline script commit: `42e3a728cf58106fa5d628e86c9a5ebc786348c3`.
 - Redistribution basis: the original PowerDeleteSuite project published this
   form for use by its bookmarklet; this fork preserves attribution to that
-  project and ships the form unchanged apart from line endings.
+  project and ships the form unchanged apart from line endings and the
+  documented `unchanged` counter addition.
 
 ## `stylesheet.json`
 
