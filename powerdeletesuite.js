@@ -1,5 +1,5 @@
 var pd = {
-  version: "1.4.27",
+  version: "1.4.28",
   bookmarkver: "1.4",
   editStrings: [
     "I love ice cream.",
@@ -1233,6 +1233,7 @@ var pd = {
                   errorThrown: errorThrown,
                   rateLimited: !!(jqXHR && jqXHR.status === 429),
                   blocked: blocked,
+                  notFound: !!(jqXHR && jqXHR.status === 404),
                   serverError: !!(jqXHR && jqXHR.status === 500),
                 });
               }
@@ -1401,6 +1402,18 @@ var pd = {
                 "PowerDeleteSuite: Reddit blocked the " +
                   section +
                   " request (HTTP 403); skipping the rest of " +
+                  section +
+                  "."
+              );
+              pd.actions.page.skipSection();
+              pd.actions.page.next();
+              return;
+            }
+            if (error.notFound) {
+              console.warn(
+                "PowerDeleteSuite: Reddit returned HTTP 404 for the " +
+                  section +
+                  " page; skipping the rest of " +
                   section +
                   "."
               );
@@ -1636,6 +1649,16 @@ var pd = {
                 return;
               }
               pd.task.info.errors++;
+              if (error.notFound) {
+                console.warn(
+                  "PowerDeleteSuite: Reddit returned HTTP 404 while deleting " +
+                    item.data.name +
+                    "; skipping it."
+                );
+                pd.actions.children.finishItem();
+                pd.actions.children.handleGroup();
+                return;
+              }
               if (error.serverError && pd.helpers.noteServerError()) {
                 console.warn(
                   "PowerDeleteSuite: Reddit returned HTTP 500 twice while deleting " +
@@ -1706,6 +1729,17 @@ var pd = {
                 return;
               }
               pd.task.info.errors++;
+              if (error.notFound) {
+                console.warn(
+                  "PowerDeleteSuite: Reddit returned HTTP 404 while editing " +
+                    item.data.name +
+                    "; skipping the edit."
+                );
+                pd.task.editedIds[item.data.id] = true;
+                item.pdEditSkipped = true;
+                pd.actions.children.handleSingle();
+                return;
+              }
               if (error.serverError && pd.helpers.noteServerError()) {
                 console.warn(
                   "PowerDeleteSuite: Reddit returned HTTP 500 twice while editing " +
